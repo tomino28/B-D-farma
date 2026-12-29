@@ -7,12 +7,12 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light;--ink:#493327;--panel:#FFF7E9;--line:#A98A6E;--grass:#B8D19B;--gold:#E9C568;--ok:#7FB072;--warn:#E0685A}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}
 html,body{height:100%}
 body{margin:0;background:#8BAE78;color:var(--ink);font:500 16px/1.4 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 button,input,textarea{font:inherit;color:inherit}
@@ -21,6 +21,7 @@ button:active{transform:scale(.96)}
 :focus-visible{outline:3px solid #5C8FB0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
+<style>#hud .row{gap:6px}#hud .pill{white-space:nowrap;padding:3px 11px 3px 5px;gap:4px;font-size:18px}#hud .pill canvas{flex:none}#hrt.no canvas{filter:grayscale(1);opacity:.5}@media(max-width:400px){#hud .pill{font-size:16px;padding-right:8px}#hud .pill canvas{width:23px;height:23px}}#gear{flex:none}</style>
 <style>
 #stage{position:relative;height:100%;max-width:600px;margin:auto;overflow:hidden;background:var(--grass)}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -61,8 +62,9 @@ button:active{transform:scale(.96)}
 <div class="row"><button id="tm" aria-pressed="true">Hudba<br>zapnutá</button><button id="ts" aria-pressed="true">Zvuky<br>zapnuté</button><button id="tset">Nastavenia</button></div></div></section>
 <canvas id="c" aria-label="Farma. Pohyb: potiahni prstom alebo použi šípky."></canvas>
 <div id="hud">
- <div class="row"><div class="pill"><canvas data-i="coin"></canvas><span id="coins">0</span></div><div class="pill"><canvas data-i="star"></canvas><span id="stars">0</span></div><button class="rb" id="gear" style="margin-left:auto" aria-label="Nastavenia"><canvas data-i="gear"></canvas></button></div>
+ <div class="row"><div class="pill"><canvas data-i="coin"></canvas><span id="coins">0</span></div><div class="pill"><canvas data-i="star"></canvas><span id="stars">0</span></div><div class="pill" id="hrt" role="img"><canvas data-i="heart"></canvas><span id="hearts">0</span></div><button class="rb" id="gear" style="margin-left:auto" aria-label="Nastavenia"><canvas data-i="gear"></canvas></button></div>
  <button id="task" aria-label="Otvoriť denník úloh"><span id="tt">Úloha</span><span class="bar"><i id="tb"></i></span></button>
+ <section id="tut" aria-live="polite" hidden><canvas id="tuc" width="276" height="252"></canvas><p id="tul"></p><small id="tuh"></small><div><span id="tun"></span><button id="tux"></button></div></section>
 </div>
 <div id="stick"><i id="knob"></i></div>
 <div id="side"><button class="rb" id="bag" aria-label="Batoh"><canvas data-i="bag"></canvas></button><button class="rb" id="callb" aria-label="Dudu: zavolať a vybrať prácu"><img src="sprites/a_dudu.webp" alt=""></button><button class="rb" id="kiss" aria-label="Dať pusu"><canvas data-i="heart"></canvas></button><button class="rb" id="sitb" aria-label="Sadnúť si na lavičku"><canvas data-i="d_bench"></canvas></button><button class="rb" id="shop" aria-label="Otvoriť market"><canvas data-i="up"></canvas></button><button class="rb" id="upb" aria-label="Otvoriť budovu"><canvas data-i="up"></canvas></button><button class="rb" id="ordb" aria-label="Objednávky"><canvas data-i="crate"></canvas></button><button class="rb" id="garb" aria-label="Otvoriť garáž"><canvas data-i="car"></canvas></button><button class="rb" id="homeb" aria-label="Vrátiť sa domov"><canvas data-i="home"></canvas></button></div>
@@ -92,7 +94,13 @@ textarea,input[type=number]{width:100%;border:2px solid var(--line);border-radiu
 .q{padding:9px 0;border-top:2px solid #EAD7B6;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;line-height:1.25}
 .q i{width:22px;height:22px;border:2.5px solid var(--ink);border-radius:50%}.q.ok i{background:#7FB072}.q.now i{background:var(--gold)}.q.ok{opacity:.65}
 </style>
-<style>#fade{position:absolute;inset:0;z-index:8;background:#2B1D18;color:#FFF7E9;display:grid;place-items:center;text-align:center;padding:30px;font-size:28px;font-weight:700;opacity:0;transition:opacity 1.2s}#fade.on{opacity:1}#story.fam{background-position:center 38%}</style><div id="fade" hidden></div>
+<style>#fade{position:absolute;inset:0;z-index:8;background:#2B1D18;color:#FFF7E9;display:grid;place-items:center;text-align:center;padding:30px;font-size:28px;font-weight:700;opacity:0;transition:opacity 1.2s}#fade.on{opacity:1}#story.fam{background-position:center 38%}#story.bg.ded{background-color:#40604D;background-position:0 0,70% 0;background-size:100% 100%,max(100%,76vh) auto}</style><style>
+#tut{display:grid;grid-template-columns:62px minmax(0,1fr);gap:2px 10px;align-items:center;background:#FFF7E9F2;border:2.5px solid var(--ink);border-radius:18px;padding:8px 12px 8px 8px;width:min(100%,380px);margin:auto;line-height:1.25}#tut[hidden]{display:none}
+#tut canvas{width:62px;height:57px}#tut canvas.ic{width:44px;height:44px;margin:auto}#tut p{margin:0;font-size:16px}#tuh{font-size:15px;margin-top:3px;grid-column:1/3;display:block}#tuh:empty{display:none}
+#tut div{grid-column:1/3;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700}#tut button{pointer-events:auto;font-size:14px;min-height:44px;margin:-4px -4px -4px auto;border:0;background:none;text-decoration:underline;padding:4px 8px}#tut.tip button{background:#A8C69F;border:2.5px solid var(--ink);text-decoration:none;margin:4px 0 0 auto;padding:2px 16px}
+@keyframes hot{50%{transform:scale(1.14);box-shadow:0 0 0 9px #E0685A66}}.hot{animation:hot 1s infinite;border-color:#E0685A}
+.how{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 12px;align-items:center;line-height:1.25}.how canvas{width:44px;height:44px;background:#F1E3C8;border-radius:12px}.how i{text-align:center;font-style:normal;line-height:1}
+</style><div id="fade" hidden></div>
 <section id="story" hidden><img id="spic" src="sprites/hug.webp" alt="Bubu a Dudu sa objímajú"><div id="shd"></div><div id="box"><canvas id="sp" width="276" height="252"></canvas><div><div id="sn"></div><p id="sx" aria-live="polite"></p></div><div id="sg"><button id="skip">Preskočiť</button><button id="nxt">Ďalej</button></div></div></section>
 <dialog id="diary"><h2 id="dh"></h2><div id="dl"></div><button class="go" data-x>Zavrieť</button></dialog>
 <dialog id="sure"><h2>Začať novú hru?</h2><p>Doterajší postup sa zmaže. Hlasitosť zostane nastavená.</p><button class="go" data-x>Nechať rozohranú hru</button><button id="yes" style="width:100%;margin-top:10px;background:#F2A79C">Zmazať a začať odznova</button></dialog>
@@ -105,10 +113,11 @@ textarea,input[type=number]{width:100%;border:2px solid var(--line);border-radiu
 <dialog id="dudu"><h2>Dudu</h2><p id="dst"></p><button class="go" id="dcall" style="margin:0 0 12px">Zavolať Dudu k sebe</button><strong>Čo má robiť?</strong><p id="dn"></p><div id="dr"></div><button class="go" data-x>Zavrieť</button></dialog>
 <dialog id="garage"><h2>Garáž</h2><p>Máš <strong id="gc">0</strong> mincí. Autá sú navyše, príbeh dokončíš aj bez nich.</p><div id="gup"></div><div id="gl"></div><button class="go" data-x>Zavrieť</button></dialog>
 <style>.car{border-top:2px solid #EAD7B6;padding:10px 0;display:grid;grid-template-columns:128px minmax(0,1fr);gap:4px 12px;align-items:center;line-height:1.25}.car canvas{width:128px;height:96px;background:#D5E3BE;border-radius:16px}.car div{grid-column:1/3;display:grid;gap:8px}.car button{background:#A8C69F}.car button.b{background:#E9C568}.car button:disabled{opacity:.6;background:#E5D9C3}</style>
+<dialog id="how"><h2 id="hwh"></h2><div class="how" id="hwl"></div><div id="hwt"></div><button class="go" data-x>Rozumiem</button></dialog>
 <dialog id="set"><h2>Nastavenia</h2>
  <label>Hudba<input type="range" id="vm" min="0" max="100"></label>
  <label>Zvuky<input type="range" id="vs" min="0" max="100"></label>
- <div class="row" style="flex-wrap:wrap"><button id="tomenu">Hlavné menu</button><button id="replay">Prehrať úvod</button><button id="alb" hidden>Naša rodinka</button></div>
+ <div class="row" style="flex-wrap:wrap"><button id="tomenu">Hlavné menu</button><button id="replay">Prehrať úvod</button><button id="retut">Zopakovať návod</button><button id="howb">Ako sa hrá</button><button id="alb" hidden>Naša rodinka</button></div>
  <h3>Testovanie</h3><div class="row"><button id="cheat">+500 mincí</button></div>
  <button class="go" data-x>Hotovo</button></dialog>
 </main>
@@ -183,31 +192,31 @@ const bl=k=>S.lv[k]||0,pr=p=>Math.round(p*[1,.9,.8][bl('market')]/10)*10;
 const lv=k=>S.up[k]||0,val=k=>UP[k].v[Math.min(lv(k),UP[k].v.length-1)],bought=()=>Object.values(S.up).reduce((a,b)=>a+b,0);
 const ORD={first:{who:'Dedina',need:{wheat:10,carrot:10},pay:120},breakfast:{who:'Raňajky pre dedinu',need:{egg:12,wheat:12},pay:150},feast:{who:'Veľká hostina',need:{bread:6,cheese:3,juice:3,cake:2},pay:820},picnic:{who:'Rodinný piknik',need:{bread:4,apple:6,juice:3},pay:360}};
 /* kapitoly: intro/outro = [kto, text], úlohy = n názov, t zadanie, c cieľ, f stav, r mince, to = kam ukáže šípka */
-const PROLOG=[['','Jedného letného rána prichádzajú Bubu a Dudu do tichého údolia. Našli tu starý domček a malú, takmer zabudnutú farmu.'],
- ['Bubu','Pozri, Dudu! Je to tu trochu zarastené… ale vieš si predstaviť, aké krásne by to raz mohlo byť?'],
- ['Dudu','Jasné! Nebude to hneď, ale keď budeme spolu, zvládneme všetko.'],
- ['Bubu','Máme pár semienok a štyri políčka. Začneme pšenicou a potom opravíme náš stánok!'],
- ['Dudu','A jedného dňa tu budeme mať farmu plnú života. Tak poďme na to!']];
+/* VENOVANIE: ukáže sa úplne na začiatku */
+const DEDIC='Vytvoril som pre teba malý svet, v ktorom si môžeme spoločne splniť všetky naše sny. ❤️';
+const PROLOG=[['','Jedného letného rána prichádzajú Bubu a Dudu do tichého údolia. Čaká ich starý domček, malý stánok a štyri políčka zrelej pšenice.']];
 const CHAP=[
- {n:'Náš nový začiatok',intro:[['Bubu','Dudu, tu bude náš domov?'],['Dudu','Zatiaľ to nevyzerá najlepšie, ale počkaj, čo z toho spoločne vytvoríme!']],
+ {n:'Naša malá farma',intro:[['Dudu','Bubu, pozri! Konečne máme vlastnú farmu!'],['Bubu','Tak tu si vybudujeme náš spoločný sen.'],['Dudu','Ja budem pracovať, ty budeš šéfka. Ale občas potrebujem pusinku!']],
   outro:[['','Bubu a Dudu si pripijú teplým čajom pred domčekom.']],q:[
-  {n:'Prvé semienka',t:'Zasaď 4 políčka pšenice',c:4,f:()=>S.planted.wheat,r:4,to:()=>FIELD.wheat},
-  {n:'Prvá úroda',t:'Pozbieraj 12 pšeníc',c:12,f:()=>S.reaped.wheat,r:4,to:()=>FIELD.wheat},
-  {n:'Prvý zárobok',t:'Predaj 12 pšeníc pri stánku',c:12,f:()=>S.sold.wheat,r:10,to:()=>DROP},
+  {n:'Prvá úroda',t:'Pozbieraj úrodu zo 4 políčok',c:4,f:()=>Math.floor(S.reaped.wheat/3),r:4,to:()=>ripe()||FIELD.wheat},
+  {n:'Nosenie tovaru',t:'Odnes pšenicu do stánku',c:12,f:()=>S.stock.wheat+S.sold.wheat,r:4,to:()=>DROP},
+  {n:'Prvé zarobené mince',t:'Predaj prvú úrodu',c:6,f:()=>S.sold.wheat,r:10,to:()=>S.stock.wheat?null:DROP},
+  {n:'Sadenie',t:'Zasaď 4 políčka',c:4,f:()=>S.planted.wheat,r:4,to:()=>bare()||FIELD.wheat},
+  {n:'Rozširovanie farmy',t:'Postav mlyn',c:1,f:()=>+has('mill'),r:20,to:()=>has('mill')?null:level()>1?[UN.mill.x,UN.mill.y]:FIELD.wheat},
+  {n:'Spolupráca s Dudu',t:'Pobozkaj Dudu a prideľ mu prácu',c:2,f:()=>(S.kisses>0)+(S.asgn||0),r:20,to:()=>S.kisses?null:[pal.x,pal.y-40]},
   {n:'Z farmárky podnikateľka',t:'Predaj spolu 30 pšeníc',c:30,f:()=>S.sold.wheat,r:20},
   {n:'Niečo nové',t:'Odomkni mrkvové pole',c:1,f:()=>+has('carrot'),r:15},
-  {n:'Väčšie pole',t:'Maj 6 políčok pšenice',c:6,f:()=>plotsN('wheat'),r:20},
-  {n:'Vrtuľa v údolí',t:'Postav mlyn',c:1,f:()=>+has('mill'),r:20}]},
- {n:'Prví kamaráti',intro:[['Lili','Máte tu nádhernú zeleninu! Len… nestíhate obsluhovať všetkých zákazníkov.'],['Bubu','To teda nie! Nechcela by si nám pomáhať?'],['Lili','Veľmi rada!']],
+  {n:'Väčšie pole',t:'Maj 6 políčok pšenice',c:6,f:()=>plotsN('wheat'),r:20}]},
+ {n:'Prví kamaráti',intro:[['Lili','Chodí k nám čoraz viac zákazníkov. Pomaly ich nestíham obsluhovať!'],['Bubu','Tak ti stánok vylepšíme. A upečieme aj niečo dobré!'],['Lili','To bude skvelý obchod!']],
   outro:[['','Lili privíta ďalšieho zákazníka. Bubu a Dudu si spokojne ťuknú labkami.']],q:[
   {n:'Prvá múka',t:'Namel v mlyne 3 múky',c:3,f:()=>S.made.flour,r:15,to:()=>[1250,520]},
   {n:'Farmársky sortiment',t:'Predaj 20 mrkiev',c:20,f:()=>S.sold.carrot,r:25},
   {n:'Naše zásoby',t:'Vylepši sklad na 50 kusov',c:1,f:()=>bl('store'),r:25,to:()=>S.coins>=180?[800,400]:null},
   {n:'Prvá objednávka',t:'Dodaj 10 pšeníc a 10 mrkiev',c:1,f:()=>S.odone.first||0,ord:'first',r:20,to:()=>ORDER},
-  {n:'Vítame Lili',t:'Najmi Lili do stánku',c:1,f:()=>S.lili,r:30},
+  {n:'Šikovná Lili',t:'Vylepši Lili pri stánku',c:1,f:()=>bl('lili'),r:30,to:()=>S.coins>=200?[250,1010]:null},
   {n:'Pomocná labka',t:'Daj Dudu pusu, nech naplno spraví 10 prác',c:10,f:()=>S.helped,r:30,to:()=>S.work?null:[pal.x,pal.y-40]},
   {n:'Vôňa čerstvého chleba',t:'Upeč 5 chlebov',c:5,f:()=>S.made.bread,r:40},
-  {n:'Spokojní zákazníci',t:'Lili obslúži 25 zákazníkov',c:25,f:()=>S.lserved,r:50}]},
+  {n:'Spokojní zákazníci',t:'Lili obslúži 60 zákazníkov',c:60,f:()=>S.lserved,r:50}]},
  {n:'Farma plná života',intro:[['Dudu','Bubu! Pozri, našiel som miesto pre naše prvé sliepočky!'],['Bubu','Dobre, ale kŕmiť ich budeš aj ty!'],['Dudu','A môžem si občas dať praženicu?']],
   outro:[['Dudu','Raňajky pre celú dedinu! A mne ostalo jedno vajíčko.']],q:[
   {n:'Noví obyvatelia',t:'Postav kurín',c:1,f:()=>+has('coop'),r:40},
@@ -242,8 +251,9 @@ const CHAP=[
   {n:'Rodinná fotografia',t:'Sadnite si všetci na lavičku',c:1,f:()=>S.photo,r:300,sit:1,to:()=>[290,1400]}]}];
 const QS=CHAP.flatMap((c,ch)=>c.q.map(q=>({...q,ch}))),cur=()=>QS[S.q];
 const SLOTS=[['p_idle','Bubu: stojí',1],['p_walk','Bubu: chodí',5],['p_up','Bubu: chodí hore',4],['p_carry','Bubu: nesie',6],['h_idle','Dudu: stojí',1],['h_walk','Dudu: chodí',5],['h_up','Dudu: chodí hore',4],['h_carry','Dudu: nesie',4],['p_pick','Bubu: zbiera',6],['p_joy','Bubu: radosť',6],['h_pick','Dudu: zbiera',6],['h_joy','Dudu: radosť',6]];
+const ripe=()=>{for(let i=0;i<S.plots.wheat.length;i++)if(grown('wheat',i)>=1)return cell('wheat',i)},bare=()=>{const i=S.plots.wheat.indexOf(0);return i<0?0:cell('wheat',i)};
 const zero=()=>Object.fromEntries(GOODS.map(k=>[k,0]));
-const fresh=()=>({v:4,xp:0,lv:{},roles:['field'],started:0,q:0,seen:{},sell:{},min:{},auto:{},dist:1,prod:{},an:{},orch:0,made:zero(),planted:zero(),reaped:zero(),deco:{},room:{},adv:{},fl:{},family:0,photo:0,ords:[],ordN:0,odone:{},lili:0,served:0,lserved:0,garage:0,cars:{},trips:{},parks:0,fed:0,mon:1,son:1,last:0,coins:90,own:{market:1,store:1},pay:{},up:{},kisses:0,helped:0,work:0,inv:zero(),pinv:zero(),stock:zero(),sold:zero(),plots:{wheat:Array(4).fill(0),carrot:Array(4).fill(0)},notes:{},vm:35,vs:70});
+const fresh=()=>({v:5,tut:1,tips:1,tp:{},asgn:0,bag:{},xp:0,lv:{},roles:['field'],started:0,q:0,seen:{},sell:{},min:{},auto:{},dist:1,prod:{},an:{},orch:0,made:zero(),planted:zero(),reaped:zero(),deco:{},room:{},adv:{},fl:{},family:0,photo:0,ords:[],ordN:0,odone:{},lili:1,served:0,lserved:0,garage:0,cars:{},trips:{},parks:0,fed:0,mon:1,son:1,last:0,coins:90,own:{market:1,store:1},pay:{},up:{},kisses:0,helped:0,work:0,inv:zero(),pinv:zero(),stock:zero(),sold:zero(),plots:{wheat:Array(4).fill(1),carrot:Array(4).fill(0)},notes:{},vm:35,vs:70});
 let S=fresh();
 /* starší postup (verzia 1) sa prevedie na nové odomykanie */
 const load=o=>{S={...S,...o};if((o.v||1)<2){const l=o.lvl||0;S.v=2;S.coins+=o.paid||0;S.own={};S.up={};if(l>=1)S.own.carrot=1;if(l>=2)S.up.bag=1;if(l>=3)S.own.store=1;if(l>=4)S.up.auto=1;if(l>=5)S.up.dudu=1;if(l>=6)S.own.coop=1;S.kisses=o.hugs||0;for(const k of['lvl','paid','hugs'])delete S[k]}
@@ -253,6 +263,8 @@ const load=o=>{S={...S,...o};if((o.v||1)<2){const l=o.lvl||0;S.v=2;S.coins+=o.pa
   S.up={...S.up,bag:Math.min(2,n('bag')),speed:Math.min(2,n('speed')),dudu:Math.min(2,n('dudu'))};S.lv={...S.lv,store:st?1+(S.lv.store||0):0};S.own={...S.own,market:1,store:1};
   S.an={coop:{feed:o.feed||0,ready:o.eggs||0,t:0}};if(o.ord)for(const k in o.ord.got||{})S.stock[k]+=o.ord.got[k];S.ords=[];S.ordN=Object.values(S.odone).reduce((a,b)=>a+b,0);S.roles=[({order:'order',hen:'animals'})[o.role]||'field'];
   S.xp=Math.max(S.own.carrot?LX[2]:0,S.own.coop?LX[4]:0,S.garage?LX[10]:0,S.garage>1?LX[12]:0,S.cars.city?LX[13]:0,S.cars.off?LX[16]:0);S.q=0;for(const k of['ord','feed','eggs','eggT','eggsGot','role','seeds','stars'])delete S[k];S.mig=1}
+ /* verzia 5: nový začiatok príbehu. Kto už hrá, návod nevidí a Lili má v stánku */
+ if((o.v||1)<5){S.v=5;S.tut=S.tips=0;S.asgn=1;S.lili=1;if(o.v===4&&S.q>=7)S.q+=2;else{S.q=0;S.mig=1}}
  for(const k of['inv','pinv','stock','sold','planted','reaped','made'])S[k]={...zero(),...S[k]}};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o)load(o)}catch{}
 const has=id=>!!S.own[id],plotsN=k=>S.plots[k].length,sum=o=>{let n=0;for(const k in o)n+=o[k];return n},cap=()=>val('bag'),scap=()=>[30,50,100,160][bl('store')];
@@ -261,7 +273,8 @@ const sells=k=>S.sell[k]??(CROP[k].raw?0:1),minS=k=>S.min[k]??(k==='wheat'&&has(
 const takeN=(k,n)=>{const a=Math.min(n,S.stock[k]);S.stock[k]-=a;me.inv[k]-=n-a};
 const AN=b=>S.an[b]||(S.an[b]={feed:0,ready:0,t:0}),PRD=b=>S.prod[b]||(S.prod[b]={q:[],done:{},last:''});
 const addXP=n=>{const a=level();S.xp+=n;const b=level();if(b>a){const u=UNL.filter(q=>q.L>a&&q.L<=b).map(q=>q.n);toast(`Farma má úroveň ${b}!${u.length?' Nové: '+u.join(', '):''}`);party(me.x,me.y);save()}};
-const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let SB=0;/* cvičná farma pri opakovaní návodu; skutočný postup je odložený */
+const save=()=>{if(SB)return;S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 /* ---- zvuk ---- */
 let AC,mg,sg,tg,beat=0,nextN=0,track=0;
 const vol=()=>{if(AC){mg.gain.value=S.mon*S.vm/100*.5;sg.gain.value=S.son*S.vs/100*.7;tg.gain.value=S.mon*S.vm/100*.9}};
@@ -463,7 +476,7 @@ const fields=()=>has('carrot')?['wheat','carrot']:['wheat'];
 /* scény a listy čakajú vo fronte, aby sa neprekryli */
 const QUE=[];let qAt=0;const later=(fn,s=1)=>{QUE.push(fn);qAt=Math.max(qAt,T+s)};
 const party=(x,y)=>{for(let i=0;i<18;i++)fx.push({k:'heart',x,y:y-20,u:x+(Math.random()-.5)*190,v:y-60-Math.random()*110,t:0,d:.9+Math.random()*.5,sc:.6});me.an={id:'joy',t:0,d:1.1};sfx('win')};
-const pads=()=>{const L=level(),l=UNL.filter(u=>!has(u.id)).map(u=>({...u,on:L>=u.L,wait:L>=u.L?0:'úroveň '+u.L}));
+const pads=()=>{if(S.tut)return S.q===4?UNL.filter(u=>u.id==='mill'&&!has('mill')).map(u=>({...u,on:level()>=u.L,wait:level()>=u.L?0:'úroveň '+u.L})):[];const L=level(),l=UNL.filter(u=>!has(u.id)).map(u=>({...u,on:L>=u.L,wait:L>=u.L?0:'úroveň '+u.L}));
  for(const k of fields()){const e=EXP[k],n=plotsN(k);if(n<FMAX)l.push({id:k+'_p'+n,k,n:'Nové políčko',p:e.p(n),x:e.x,y:e.y,on:1})}
  if(!S.lili&&has('carrot'))l.push({id:'lili',hire:1,n:'Najmi Lili',p:150,x:215,y:1085,on:S.odone.first?1:0,wait:S.odone.first?0:'po 1. objednávke'});
  if(!S.garage)l.push({id:'garage',gar:1,opt:1,n:'Garáž',p:150,x:525,y:205,on:L>=GARL,wait:L>=GARL?0:'úroveň '+GARL});return l};
@@ -528,7 +541,8 @@ const fade=(s,mid)=>{const e=$('fade');e.hidden=false;e.textContent=s;requestAni
 const album=done=>story([['',FINALE_MSG]],{bg:1,bgi:'family',btn:'Pokračovať s rodinkou',done});
 const FIN2=[['Dudu','Vieš, Bubu, myslel som si, že naším najväčším snom je táto farma.'],['Bubu','A teraz?'],['Dudu','Teraz viem, že je to naša rodinka.']];
 const cineTick=dt=>{const c=cine;c.t+=dt;for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<f.d);me.mv=pal.mv=false;
- if(c.m==='sit'){tint=Math.min(1,tint+dt*.45);if(!RM&&c.t>2&&Math.random()<dt*2)fx.push({k:'heart',x:313,y:1330,u:313+(Math.random()-.5)*70,v:1262,t:0,d:1.6,sc:.55});
+ if(c.m==='pan'){if((c.t>4.5||RM)&&!c.s){c.s=1;S.seen[0]=1;story(CHAP[0].intro,{head:'Kapitola 1: '+CHAP[0].n,btn:'Poďme na to!',done:()=>{cine=null;save()}})}}
+ else if(c.m==='sit'){tint=Math.min(1,tint+dt*.45);if(!RM&&c.t>2&&Math.random()<dt*2)fx.push({k:'heart',x:313,y:1330,u:313+(Math.random()-.5)*70,v:1262,t:0,d:1.6,sc:.55});
   if(c.t>3.4&&!c.s){c.s=1;
    if(!S.family)story([['','Slnko pomaly zapadá za kopce a jazierko sa leskne do zlata.'],['Bubu','Dudu, myslíš, že nám tu ešte niečo chýba?'],['Dudu','Možno niečo maličké…']],{btn:'…',done:()=>fade('O nejaký čas neskôr…',()=>{tint=.25;cx=cy=0;me.x=392;me.y=402;me.d=-1;pal.x=440;pal.y=402;pal.d=-1;kids.forEach((o,i)=>{o.x=338+i*6;o.y=332;o.joy=0});cine={m:'run',t:0}})});
    else if(cur()?.sit&&!S.photo)story([['Bubu','Poďte, zlatíčka!'],['Dudu','Rodinné objatie!']],{btn:'Usmejte sa!',done:()=>album(()=>{S.photo=1;cine=null;save()})});
@@ -543,7 +557,7 @@ const palAI=dt=>{const n=sum(pal.inv),lazy=S.work<=0,v=(lazy?70:145)*val('dudu')
  /* bez pusy robí pomaly a po pár prácach si oddýchne; pusa ho hneď zobudí */
  if(pal.nap>0){if(lazy){pal.nap-=dt;pal.mv=false;return}pal.nap=0}
  const j=pal.job;if(j&&(j.ty==='reap'?grown(j.k,j.i)<1:S.plots[j.k][j.i])){pal.job=null;pal.an=null}
- if((S.work>0||S.q>=3)&&!pal.job&&!pal.out&&n+3<=val('dbag')){pal.job=work();if(pal.job?.ty==='trek')return}
+ if((S.work>0||S.q>=(S.tut?6:3))&&!pal.job&&!pal.out&&n+3<=val('dbag')){pal.job=work();if(pal.job?.ty==='trek')return}
  if(pal.job){const q=pal.job;if(q.at===undefined){if(go(pal,q.x-10,q.y+3,v,dt)){q.at=(lazy?1.5:.55)/val('dudu');pal.d=1;if(q.ty==='reap'&&q.k==='wheat')pal.an={id:'pick',t:0,d:q.at}}}
   else{pal.mv=false;q.at-=dt;if(q.at<=0){if(q.ty==='reap'){reap(pal,q.k,q.i);sfx('pop')}else plant(q.k,q.i);done1()}}return}
  if(n){pal.out=1;if(go(pal,DROP[0]+14,DROP[1]-24,v,dt)){pal.w-=dt;if(pal.w<=0){pal.w=.12;for(const k in pal.inv)if(pal.inv[k]&&room()>0){pal.inv[k]--;S.stock[k]++;fly(k,pal.x,pal.y-20,STAND[0]+40,STAND[1]-30);break}if(!sum(pal.inv))pal.out=0}}return}
@@ -571,6 +585,10 @@ const orders=()=>{const q=cur(),id=q?.ord&&!S.odone[q.ord]?q.ord:0;S.ords=S.ords
 const custAI=dt=>{cT-=dt;const wait=cust.filter(c=>!c.done);if(cT<=0&&wait.length<3+bl('stand')){cT=[2.6,2,1.5][bl('stand')];cust.push({x:480,y:1610,kind:'g',a:(lastA=(lastA+1+(Math.random()*4|0))%6),d:-1,ph:0,want:1+(Math.random()*3|0)+bl('stand'),w:.6})}
  wait.forEach((c,i)=>{const ok=go(c,345+i*38,1062+i*36,120,dt);if(ok)c.d=-1;c.at=ok});
  for(const c of cust)if(c.done){if((c.j-=dt)>0)c.mv=false;else go(c,455,1630,120,dt)}cust=cust.filter(c=>!c.done||c.y<1610)};
+/* iPhone: dvojité ťuknutie ani dva prsty nesmú hru priblížiť */
+for(const n of['gesturestart','gesturechange','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('touchend',e=>{if(e.cancelable&&!e.target.closest('button,input,textarea,a,label,dialog'))e.preventDefault()},{passive:false});
 /* ---- ovládanie ---- */
 let st=null;const keys={};
 const knob=(x,y)=>$('knob').style.transform=`translate(${x}px,${y}px)`;
@@ -583,7 +601,7 @@ addEventListener('keydown',e=>{if(!open()&&/^(Arrow|Key[WASD])/.test(e.code)){ke
 const update=dt=>{T+=dt;if(cine){cineTick(dt);return}tint=Math.max(0,tint-dt*.4);famTick(dt);let x=(keys.ArrowRight||keys.KeyD||0)-(keys.ArrowLeft||keys.KeyA||0),y=(keys.ArrowDown||keys.KeyS||0)-(keys.ArrowUp||keys.KeyW||0);if(st){x=st.dx;y=st.dy}let r=hyp(x,y);if(r>1){x/=r;y/=r;r=1}
  me.mv=r>.14&&kissT<=0;if(me.mv){me.x+=x*SPEED*val('speed')*dt;me.y+=y*SPEED*val('speed')*.8*dt;if(Math.abs(x)>.1)me.d=Math.sign(x);me.back=y<0&&-y>Math.abs(x)*.6;me.ph+=dt*12*(.5+r/2);stepT-=dt;if(stepT<=0){stepT=.27;sfx('step')}}solid(me);
  tick+=dt;if(tick>.085){tick=0;act()}
- if(near){plantP+=dt*(near===me.pn?1:0);if(near!==me.pn){me.pn=near;plantP=0}if(plantP>=PLANT_TIME){plantP=0;const[k,j]=near.split('_'),i=+j;if(!S.plots[k][i]){if(plant(k,i))sfx('drop');else if(T-warned>4){warned=T;toast('Na semienka treba viac mincí')}}}}else{me.pn=null;plantP=0}
+ if(S.tut&&S.q<3)near=null;if(near){plantP+=dt*(near===me.pn?1:0);if(near!==me.pn){me.pn=near;plantP=0}if(plantP>=PLANT_TIME){plantP=0;const[k,j]=near.split('_'),i=+j;if(!S.plots[k][i]){if(plant(k,i))sfx('drop');else if(T-warned>4){warned=T;toast('Na semienka treba viac mincí')}}}}else{me.pn=null;plantP=0}
  prodTick();autoTick();for(const b in ANI)if(has(b)){const a=AN(b),A=ANI[b];if(a.feed>0&&a.ready+A.out<=A.max[bl(b)]){a.t+=dt;if(a.t>=A.t[bl(b)]){a.t=0;a.feed--;a.ready+=A.out;S.made[A.g]+=A.out;addXP(2);if(b==='coop')ev('vajce')}}}
  if(me.milk){if(me.mv)me.milk=0;else if((me.milk-=dt)<=0){me.milk=0;milkDone()}}
  palAI(dt);solid(pal);custAI(dt);sellerAI(dt);
@@ -595,7 +613,7 @@ const update=dt=>{T+=dt;if(cine){cineTick(dt);return}tint=Math.max(0,tint-dt*.4)
 let qWait=0;
 const intro=ch=>{S.seen[ch]=1;save();story(CHAP[ch].intro,{head:`Kapitola ${ch+1}: ${CHAP[ch].n}`})};
 /* ==== hlášky nad hlavou ==== b = Bubu, d = Dudu; frekvencie sú v TALK */
-const TALK={fun:[45,90],chat:[180,300],car:[22,40],event:.25,again:90,love:[120,420]};
+const TALK={fun:[28,55],chat:[100,170],car:[18,32],event:.45,again:60,love:[120,420]};
 const FUN={b:['Dudu, ja som farmárka, nie traktor!','Dnes som krásna aj od blata.','Zaslúžim si koláč. Len za to, že existujem.','Pracujem na našej spoločnej budúcnosti. A na kabelke.','Keby sa dali pestovať peniaze…','Dudu, potrebujeme väčšiu farmu!','Toľko práce a ani jeden bozk?','Šéfka farmy si dáva prestávku.','Som malá, ale moje plány sú veľké.','Mám všetko pod kontrolou. Asi.'],
  d:['Kedy bude obed?','Bubu má plán. Ja mám lopatu.','Šťastná Bubu, šťastný Dudu.','Ja som tu technické oddelenie.','Pracujem za jedlo a pusinky.','Všetko opravím. Okrem nášho rozpočtu.','Potrebujem dovolenku od dovolenky.','Bubu povedala, že to bude malá farma…','Nie som lenivý. Šetrím energiu.','Som silný medveď. Ale túto debnu nechcem.']};
 const EV={sklad:['Kam to všetko dáme?!','Postavím ďalší. Zase.'],mince:['Som bohatá aspoň na lásku.','Kto kúpil tie dekorácie?'],zarobok:['Ideme nakupovať!','Ideme šetriť! Počkaj…'],psenica:['Zlatá baňa! Teda pšeničná.','Vidím budúci chlieb.'],rad:['Máme fanúšikov!','Máme hlavne veľa práce.'],dojenie:['Kravička, spolupracuj!','Káva bude s čerstvým mliekom.'],
@@ -605,20 +623,20 @@ const CARTALK={city:['Bubu: Farmárka cez deň, princezná za volantom.','Bubu: 
 const FAMT=[['b','Teraz máme na farme dvoch malých šéfov.'],['d','Spánok bol krásny koníček.'],['b','Sú také zlaté! Hlavne keď spia.'],['d','Potrebujeme väčší dom. A viac kávy.'],['mb','Mami, aj ja chcem šoférovať!'],['md','Tati, kde sú koláčiky?'],['d','Konečne niekto zdedil moje priority.']];
 /* osobné odkazy: jeden za deň, idú po poradí */
 const LOVE=['Najkrajšie na tejto farme nie sú kvety, ale ty.','Túto farmu sme postavili spolu. Tak ako náš život.','Aj keby sme nemali jedinú mincu, stále máme jeden druhého.','Vieš, že niekto vytvoril celý tento svet len preto, aby ti urobil radosť?','Si moja najobľúbenejšia osoba na celom svete.','V tejto hre môžeš vybudovať čokoľvek. Ale moje srdce už dávno patrí tebe.'];
-let SAY=null,sayAt=5,TQ=[],funAt=30,chatAt=150,carAt=0,loveAt=0,idleT=0,rad=0;const said={},BAG={};
+let SAY=null,sayAt=5,TQ=[],funAt=30,chatAt=150,carAt=0,loveAt=0,idleT=0,rad=0;const said={};
 const rnds=([a,b])=>a+Math.random()*(b-a);
 /* vytiahne z klobúka ďalšiu vetu; opakuje sa, až keď zazneli všetky, a nikdy nie dvakrát po sebe */
-const draw1=(id,l)=>{let q=BAG[id];if(!q||!q.length){const p=BAG[id+'!'];q=BAG[id]=l.slice().sort(()=>Math.random()-.5);if(q.length>1&&q[q.length-1]===p)q.unshift(q.pop())}return BAG[id+'!']=q.pop()};
+const draw1=(id,l)=>{let q=S.bag[id];if(!q||!q.length){const p=S.bag[id+'!'];q=S.bag[id]=l.slice().sort(()=>Math.random()-.5);if(q.length>1&&q[q.length-1]===p)q.unshift(q.pop())}return S.bag[id+'!']=q.pop()};
 const who=o=>o==='b'?me:o==='d'?pal:o;
 const seen=o=>o.x>cx+20&&o.x<cx+vw/z-20&&o.y>cy+190/z&&o.y<cy+vh/z+10;
 const talk=(l,love)=>{if(SAY||TQ.length)return false;TQ=l.map(([o,s])=>({o:who(o),s,love}));return true};
-const talkTick=()=>{if(SAY&&T>SAY.e){SAY=null;sayAt=T+(TQ.length?.35:5)}if(!SAY&&TQ.length&&T>=Math.min(sayAt,T+(TQ.length?0:9))){const q=TQ.shift();SAY={...q,e:T+(q.love?6:clamp(2.2+q.s.length*.045,3,5))}}};
+const talkTick=()=>{if(SAY&&T>SAY.e){SAY=null;sayAt=T+(TQ.length?.35:5)}if(!SAY&&TQ.length&&T>=Math.min(sayAt,T+(TQ.length?0:9))){const q=TQ.shift();SAY={...q,e:T+(q.love?7:clamp(3.2+q.s.length*.045,4,6.5))}}};
 const say=(o,s,key,cd=60)=>{if(SAY||TQ.length||T<sayAt||(said[key]||-1e9)>T-cd)return;said[key]=T;talk([[o,s]])};
 /* reakcia na udalosť: asi štvrtinová šanca, potom má tá istá udalosť pokoj */
-const ev=(k,p=TALK.event)=>{if((said['e_'+k]||-1e9)>T)return;const hit=!SAY&&!TQ.length&&T>=sayAt&&kissT<=0&&Math.random()<p;said['e_'+k]=T+(hit?TALK.again:12);if(!hit)return;
+const ev=(k,p=TALK.event)=>{if(S.tut||(said['e_'+k]||-1e9)>T)return;const hit=!SAY&&!TQ.length&&T>=sayAt&&kissT<=0&&Math.random()<p;said['e_'+k]=T+(hit?TALK.again:12);if(!hit)return;
  const[b,d]=EV[k],v=seen(pal),x=Math.random();if(k==='sklad'&&v&&x<.35)talk(CHAT.sklad);else if(!v||x<.4)talk([['b',b]]);else if(x<.7)talk([['d',d]]);else talk([['b',b],['d',d]])};
 const day=()=>{const d=new Date;return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
-const barks=()=>{talkTick();const w=cust.filter(c=>!c.done&&c.at).length;
+const barks=()=>{talkTick();if(S.tut)return;const w=cust.filter(c=>!c.done&&c.at).length;
  if(me.mv||st||kissT>0||me.milk)idleT=T;else if(T-idleT>45){idleT=1e9;ev('necinnost',1)}
  if(sum(me.inv)+3>cap())ev('batoh');if(w>=3&&!rad)ev('rad');rad=w>=3;
  if(!me.mv&&pads().some(u=>u.on&&S.coins<1&&hyp(me.x-u.x,me.y-u.y)<60))ev('mince');
@@ -634,7 +652,7 @@ const barks=()=>{talkTick();const w=cust.filter(c=>!c.done&&c.at).length;
 const romance=()=>{sayAt=0;if(Math.random()<.7)talk(CHAT[draw1('rom',['jedlo','bezomna','objatie'])]);chatAt=Math.max(chatAt,T+120)};
 const carBarks=()=>{talkTick();if(!carAt)carAt=T+rnds([4,9]);if(T>carAt&&!SAY&&!TQ.length&&Math.abs(trip.v)>30){talk([[trip,draw1(trip.k,CARTALK[trip.k])]]);carAt=T+rnds(TALK.car)}};
 const drawSay=()=>{if(!SAY)return;const{o,s,love}=SAY,c=love?'#FBDCD8':'#FFF7E9';g.font='700 14px "Baloo 2","Trebuchet MS",sans-serif';const L=[];let l='';for(const w of s.split(' ')){if(l&&g.measureText(l+' '+w).width>172){L.push(l);l=w}else l=l?l+' '+w:w}L.push(l);
- const w=Math.max(...L.map(q=>g.measureText(q).width))+26,H=L.length*17+14,oy=trip?96:o.kid?68:112,px=clamp(o.x,cx+24,cx+vw/z-24),X=clamp(px,cx+w/2+6,cx+vw/z-w/2-6),Y=clamp(o.y-oy-H,cy+130/z,cy+vh/z-H-150/z);poly([[px-7,Y+H-2],[px+7,Y+H-2],[px,Y+H+11]],c,2.4);rr(X-w/2,Y,w,H,13,c,2.4);g.fillStyle=c;g.fillRect(px-5.5,Y+H-4,11,5);L.forEach((q,i)=>txt(q,X,Y+16+i*17,14));if(love)for(const d of[-1,1])item('heart',X+d*(w/2-3),Y+1,.7+(RM?0:Math.sin(T*4)*.06))};
+ const w=Math.max(...L.map(q=>g.measureText(q).width))+26,H=L.length*17+14,oy=trip?96:o.kid?68:112,px=clamp(o.x,cx+24,cx+vw/z-24),X=clamp(px,cx+w/2+6,cx+vw/z-w/2-6),Y=clamp(o.y-oy-H,cy+(trip||$('tut').hidden?$('task').offsetTop+$('task').offsetHeight+20:$('tut').offsetTop+$('tut').offsetHeight+20)/z,cy+vh/z-H-150/z);poly([[px-7,Y+H-2],[px+7,Y+H-2],[px,Y+H+11]],c,2.4);rr(X-w/2,Y,w,H,13,c,2.4);g.fillStyle=c;g.fillRect(px-5.5,Y+H-4,11,5);L.forEach((q,i)=>txt(q,X,Y+16+i*17,14));if(love)for(const d of[-1,1])item('heart',X+d*(w/2-3),Y+1,.7+(RM?0:Math.sin(T*4)*.06))};
 /* ---- snímka ---- */
 let vw=0,vh=0,dpr=1,z=1,cx=0,cy=0;
 const size=()=>{const r=$('stage').getBoundingClientRect();vw=r.width;vh=r.height;dpr=Math.min(devicePixelRatio||1,2.5);cv.width=vw*dpr;cv.height=vh*dpr;z=Math.max(vw/440,vh/(Y1-Y0))};
@@ -642,7 +660,7 @@ const ro=new ResizeObserver(size);ro.observe($('stage'));size();
 const pad=u=>{const on=u.on,paid=S.pay[u.id]||0,A=u.big?70:36,B=u.big?52:32;g.save();g.globalAlpha=on?1:.62;g.setLineDash([9,7]);poly([iso(u.x,u.y,-A,-B),iso(u.x,u.y,A,-B),iso(u.x,u.y,A,B),iso(u.x,u.y,-A,B)],on?'#E9E3AE':'#A3BD87',2.6);g.setLineDash([]);
  if(paid){g.save();g.beginPath();[[-A,-B],[A,-B],[A,B],[-A,B]].forEach((p,j)=>g[j?'lineTo':'moveTo'](...iso(u.x,u.y,...p)));g.clip();const h=(A+B)*paid/u.p;g.fillStyle='#E9C568aa';g.fillRect(u.x-200,u.y+(A+B)/2-h,400,h);g.restore()}
  item(u.k||(u.hire?'heart':u.gar?'car':'lock'),u.x,u.y-(u.big?26:20),u.big?.9:.6);txt(u.n,u.x,u.y-1,u.big?16:14);const s=u.wait||nf(u.p-paid);g.font='700 16px "Baloo 2",sans-serif';const w=g.measureText(s).width+(u.wait?22:40);rr(u.x-w/2,u.y+11,w,24,12,'#FFF7E9',2.2);if(!u.wait)item('coin',u.x-w/2+14,u.y+23,.62);txt(s,u.x+(u.wait?0:9),u.y+24,16);g.restore()};
-const draw=t=>{g.setTransform(dpr*z,0,0,dpr*z,0,0);const w=vw/z,h=vh/z,tx=clamp(me.x-w/2,0,W-w),ty=clamp(me.y-h*.52,Y0,Y1-h);if(!cx&&!cy){cx=tx;cy=ty}cx+=(tx-cx)*.12;cy+=(ty-cy)*.12;cx=clamp(cx,0,Math.max(0,W-w));cy=clamp(cy,Y0,Math.max(Y0,Y1-h));g.translate(-cx,-cy);
+const draw=t=>{g.setTransform(dpr*z,0,0,dpr*z,0,0);const w=vw/z,h=vh/z,tx=clamp(me.x-w/2,0,W-w),ty=clamp(me.y-h*.52,Y0,Y1-h);if(!cx&&!cy){cx=tx;cy=ty}cx+=(tx-cx)*.12;cy+=(ty-cy)*.12;if(cine?.m==='pan'){const p=Math.min(1,cine.t/4),k=p*p*(3-2*p);cx=(1250-w/2)*(1-k)+tx*k;cy=760*(1-k)+ty*k}cx=clamp(cx,0,Math.max(0,W-w));cy=clamp(cy,Y0,Math.max(Y0,Y1-h));g.translate(-cx,-cy);
  g.drawImage(BG,0,Y0,W,Y1-Y0);
  ell(DROP[0],DROP[1],36,20,'#FFF7E955',0);g.setLineDash([7,6]);ell(DROP[0],DROP[1],36,20,0,2.2);g.setLineDash([]);if(ready(CRATE))g.drawImage(CRATE,DROP[0]-23,DROP[1]-24,46,46*CRATE.height/CRATE.width);
  for(const k of fields())plotBase(k);const PD=pads();PD.forEach(pad);
@@ -670,12 +688,46 @@ const draw=t=>{g.setTransform(dpr*z,0,0,dpr*z,0,0);const w=vw/z,h=vh/z,tx=clamp(
  for(const f of fx){const p=f.t/f.d,X=f.x+(f.u-f.x)*p,Y=f.y+(f.v-f.y)*p-(f.s||f.sc?0:Math.sin(p*P/2)*34);if(f.s||f.sc)g.globalAlpha=Math.min(1,2*(1-p));if(f.s){g.strokeStyle='#FFF7E9';g.lineWidth=5;g.lineJoin='round';g.font='700 22px "Baloo 2",sans-serif';g.textAlign='center';g.textBaseline='middle';g.strokeText(f.s,X,Y);txt(f.s,X,Y,22)}else if(ICON[f.k])item(f.k,X,Y,f.sc||.8);g.globalAlpha=1}
  if(tint>0){g.save();g.setTransform(1,0,0,1,0,0);const q=g.createLinearGradient(0,0,0,cv.height);q.addColorStop(0,`rgba(120,86,170,${.42*tint})`);q.addColorStop(.45,`rgba(255,140,110,${.34*tint})`);q.addColorStop(1,`rgba(255,196,110,${.28*tint})`);g.fillStyle=q;g.fillRect(0,0,cv.width,cv.height);g.restore()}
  if(cine)return;
- drawSay();
- /* šípka k úlohe alebo k ďalšej kúpe */const u=PD.filter(q=>q.on&&!q.opt&&S.coins>=q.p-(S.pay[q.id]||0)).sort((a,b)=>!!a.k-!!b.k||a.p-b.p)[0],to=cur()?.to?.();if(to&&!u?.big){if(hyp(me.x-to[0],me.y-to[1])>90)arrow(to[0],to[1]-50,t)}else if(u&&hyp(me.x-u.x,me.y-u.y)>80)arrow(u.x,u.y-62,t)};
-const arrow=(x,y,t)=>{const w=vw/z,h=vh/z,X=clamp(x,cx+26,cx+w-26),Y=clamp(y,cy+150/z,cy+h-150/z)+(RM?0:Math.sin(t*5)*5);poly([[X-13,Y-12],[X+13,Y-12],[X,Y+10]],'#E0685A',2.8)};
-const hud=()=>{$('upb').style.display=!trip&&kissT<=0&&bNear()?'grid':'none';$('side').style.visibility=cine?'hidden':'';$('stick').style.visibility=cine?'hidden':'';$('task').style.visibility=cine?'hidden':'';$('sitb').style.display=canSit()?'grid':'none';$('ordb').style.display=!trip&&S.ords.length&&near2(...ORDER,110)?'grid':'none';$('garb').style.display=!trip&&S.garage&&hyp(me.x-GARAGE[0],(me.y-GARAGE[1])*1.6)<185?'grid':'none';$('homeb').style.display=trip?'grid':'none';$('bag').style.display=$('callb').style.display=trip?'none':'';if(trip){thud();return}const s=(i,v)=>{if($(i).textContent!==v)$(i).textContent=v};s('coins',nf(S.coins));{const l=level();s('stars',`${l} · ${l<20?S.xp-LX[l]+'/'+(LX[l+1]-LX[l]):'max'}`)}const q=cur(),v=q?Math.min(q.c,q.f()):1;s('tt',q?`${q.t}${q.c>1?` · ${v}/${q.c}`:''}`:'Všetky úlohy sú splnené');$('tb').style.width=(q?v/q.c*100:100)+'%';$('kiss').style.display=kissT<=0&&!pal.an&&S.work<val('kiss')&&hyp(me.x-pal.x,me.y-pal.y)<95?'grid':'none';$('shop').style.display=has('market')&&hyp(me.x-MARKET[0],(me.y-MARKET[1])*1.6)<165?'grid':'none'};
+
+ /* šípka k úlohe alebo k ďalšej kúpe */const u=PD.filter(q=>q.on&&!q.opt&&S.coins>=q.p-(S.pay[q.id]||0)).sort((a,b)=>!!a.k-!!b.k||a.p-b.p)[0],to=cur()?.to?.();if(to&&(S.tut||!u?.big)){if(hyp(me.x-to[0],me.y-to[1])>90)arrow(to[0],to[1]-50,t)}else if(u&&hyp(me.x-u.x,me.y-u.y)>80)arrow(u.x,u.y-62,t);drawSay()};
+const arrow=(x,y,t)=>{const w=vw/z,h=vh/z,top=(!$('tut').hidden&&!trip?$('tut').offsetTop+$('tut').offsetHeight+40:150)/z,X=clamp(x,cx+26,cx+w-26),Y=clamp(y,cy+top,cy+h-150/z)+(RM?0:Math.sin(t*5)*5),q=RM?1:1.12+Math.sin(t*5)*.14;
+ if(!RM&&hyp(X-x,Y-y)<12){const p=(t*.9)%1;g.save();g.globalAlpha=1-p;g.beginPath();g.ellipse(x,y+50,16+34*p,9+19*p,0,0,P);g.strokeStyle='#E0685A';g.lineWidth=4;g.stroke();g.restore()}
+ poly([[X-13*q,Y-12*q],[X+13*q,Y-12*q],[X,Y+10*q]],'#E0685A',2.8)};
+const hud=()=>{$('upb').style.display=!trip&&kissT<=0&&bNear()?'grid':'none';$('side').style.visibility=cine?'hidden':'';$('stick').style.visibility=cine?'hidden':'';$('task').style.visibility=cine?'hidden':'';$('sitb').style.display=canSit()?'grid':'none';$('ordb').style.display=!trip&&S.ords.length&&near2(...ORDER,110)?'grid':'none';$('garb').style.display=!trip&&S.garage&&hyp(me.x-GARAGE[0],(me.y-GARAGE[1])*1.6)<185?'grid':'none';$('homeb').style.display=trip?'grid':'none';$('bag').style.display=$('callb').style.display=trip?'none':'';if(S.tut&&S.q<5)$('callb').style.display='none';tutUI();if(trip){thud();return}const s=(i,v)=>{if($(i).textContent!==v)$(i).textContent=v};heartsUI();s('coins',nf(S.coins));{const l=level();s('stars',`${l} · ${l<20?S.xp-LX[l]+'/'+(LX[l+1]-LX[l]):'max'}`)}const q=cur(),v=q?Math.min(q.c,q.f()):1;s('tt',q?`${q.t}${q.c>1?` · ${v}/${q.c}`:''}`:'Všetky úlohy sú splnené');$('tb').style.width=(q?v/q.c*100:100)+'%';$('kiss').style.display=kissT<=0&&!pal.an&&!(S.tut&&S.q<5)&&S.work<val('kiss')&&hyp(me.x-pal.x,me.y-pal.y)<95?'grid':'none';$('shop').style.display=has('market')&&hyp(me.x-MARKET[0],(me.y-MARKET[1])*1.6)<165?'grid':'none'};
 /* ďalšia snímka sa objedná vždy, takže jedna chyba hru nezastaví */
 const loop=ms=>{requestAnimationFrame(loop);try{g.globalAlpha=1;const dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(!open()){(trip?tupdate:update)(dt);if(QUE.length&&T>qAt&&!st)QUE.shift()()}if($('title').hidden&&($('story').hidden||!$('story').classList.contains('bg'))){(trip?tdraw:draw)(T);hud()}}catch(e){fx=[];if(!loop.err)console.error(e);loop.err=1}};
+/* ---- návod: karta pod úlohou; hra pri nej beží ďalej ---- */
+ICON.sprout=()=>{ell(0,9,12,5,'#B68D6D',2.2);g.beginPath();g.moveTo(0,8);g.lineTo(0,-5);fs(0,3);ell(-6,-6,7,4,'#8BAE78',2,.5);ell(6,-9,7,4,'#8BAE78',2,-.5)};
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+const TUT=[
+ ['Dudu','Pozri, pšenica už dozrela! Skús ju pozbierať.',()=>(TOUCH?'Ťahaj prstom po obrazovke':'Ťahaj myšou alebo použi šípky')+' a prejdi cez zlaté políčka. Zber ide sám.'],
+ ['Bubu','Plný batoh! Odnesiem to Lili do stánku.',()=>'Choď za šípkou a postav sa na označené miesto. Batoh sa vyloží sám.'],
+ ['Lili','Ty pestuješ, ja predávam. To bude skvelý obchod!',()=>'Chvíľu počkaj. Zákazníci prídu a mince ti pribudnú hore.'],
+ ['Dudu','Nezabudni zasadiť ďalšiu pšenicu. Mince nám na stromoch nerastú!',()=>'Zastav sa na prázdnom políčku, kým sa kruh nezaplní. Semienko stojí 2 mince.'],
+ ['Bubu','Čo keby sme z pšenice vyrábali múku? Zarobíme ešte viac!',()=>level()<2?'Mlyn sa odomkne na 2. úrovni. Zbieraj a saď ďalej.':S.coins+(S.pay.mill||0)<100?'Mlyn stojí 100 mincí. Predaj ešte trochu pšenice.':'Choď za šípkou, postav sa na žlté miesto a stoj. Mince sa zaplatia samé.'],
+ ['Dudu','Daj mi pusinku a ukážem ti, ako rýchlo dokážem pracovať!',()=>S.kisses?'Teraz ťukni dole na tlačidlo s Dudu a vyber mu prácu.':'Príď k Dudu a ťukni na srdiečko.']];
+/* bublina pri prvom stretnutí s vecou: ikona, názov, text, kedy */
+const TIPS={mince:['coin','Mince','Za mince nakupuješ budovy, políčka a vylepšenia.',()=>S.sold.wheat>=2],xp:['star','Úrovne','Prácou a plnením úloh získavaš nové úrovne.',()=>level()>1],batoh:['bag','Batoh','Keď je plný, musíš tovar niekam odniesť.',()=>sum(me.inv)+3>cap()],
+ sklad:['crate','Sklad','Tu si môžeš odložiť suroviny na neskoršiu výrobu.',()=>near2(800,330,165)],dudu:['gear','Dudu','Prideľ mu prácu, ktorú bude vykonávať za teba.',()=>S.q>6],bozk:['heart','Bozk','Pusinka dodá Dudu energiu a zrýchli jeho prácu.',()=>S.kisses&&S.work<1],
+ market:['up','Market','Nakupuj vylepšenia a zvyšuj efektivitu farmy.',()=>near2(...MARKET,165)],objednavky:['crate','Objednávky','Splň požiadavky zákazníkov a získaj vyššiu odmenu.',()=>S.ords.length],garaz:['car','Garáž','Kúp si auto, rozvážaj tovar a objavuj nové miesta.',()=>level()>=GARL]};
+let tutK='',tip=0,tipT=0,tipW=0;
+const tutUI=()=>{const el=$('tut');
+ if(S.tut&&S.q>=6){S.tut=0;save();later(()=>how(1),1.5)}
+ if(tip&&(!S.tips||T>tipT||trip||S.tut&&S.q!==2)){tip=0;tipW=T+3}
+ if(S.tips&&!tip&&!trip&&!cine&&!SB&&T>tipW&&!open()&&!QUE.length&&kissT<=0){tipW=T+.5;for(const k in TIPS)if(!S.tp[k]&&(!S.tut||S.q===2&&k==='mince')&&TIPS[k][3]()){S.tp[k]=1;tip=k;tipT=T+(S.tut?6:10);break}}
+ const s=S.tut&&TUT[S.q],on=!cine&&!trip&&(tip||s);el.hidden=!on;$('toast').style.top=on?el.offsetTop+el.offsetHeight+22+'px':'';$('kiss').classList.toggle('hot',!!(S.tut&&S.q===5&&!S.kisses));$('callb').classList.toggle('hot',!!(S.tut&&S.q===5&&S.kisses&&!S.asgn));if(!on){tutK='';return}
+ const hint=tip?'':s[2](),im=tip?1:ready(AV[s[0]]),key=tip+'|'+S.q+hint+!!im;if(key===tutK)return;tutK=key;el.classList.toggle('tip',!!tip);const c=$('tuc');c.className=tip?'ic':'';
+ const w=tip?TIPS[tip]:0;$('tul').innerHTML=tip?`<strong>${w[1]}</strong><br>${w[2]}`:`<strong>${s[0]}:</strong> ${s[1]}`;$('tuh').textContent=hint;$('tun').textContent=tip?'':`Krok ${S.q+1} z 6`;$('tux').textContent=tip?'Rozumiem':SB?'Ukončiť návod':'Preskočiť návod';
+ if(tip){c.dataset.i=w[0];c.width=c.height=120;icons(el)}else{c.removeAttribute('data-i');c.width=276;c.height=252;face(s[0],c)}};
+$('tux').onclick=()=>{wake();if(tip){tip=0;tipW=T+3;return}if(SB){leave();return}S.tut=S.tips=0;save();toast('Návod nájdeš v nastaveniach')};
+const HOW=[['sprout','Zasaď','Vypestuj vlastné suroviny.'],['wheat','Pozbieraj','Zozbieraj dozretú úrodu.'],['bag','Odnes','Doruč suroviny do skladu alebo výroby.'],['flour','Spracuj','Vyrob hodnotnejší tovar.'],['coin','Predaj','Získaj mince od zákazníkov.'],['home','Rozšír farmu','Odomkni budovy, vylepšenia a nové zážitky.']];
+const how=end=>{stopStick();$('hwh').textContent=end?'Výborne, už to vieš!':'Ako sa hrá';$('hwl').innerHTML=HOW.map(([i,a,b],n)=>`${n?'<i>↓</i><span></span>':''}<canvas data-i="${i}"></canvas><span><strong>${a}</strong><br>${b}</span>`).join('');
+ $('hwt').innerHTML=end?'':'<h3>Vysvetlivky</h3>'+Object.values(TIPS).map(([i,a,b])=>row(i,a,b,'')).join('');icons($('how'));$('how').showModal();$('how').scrollTop=0};
+$('how').addEventListener('close',()=>{if(SB&&!S.tut)leave()});
+$('howb').onclick=()=>{$('set').close();how()};
+/* zopakovanie návodu: hrá sa na cvičnej farme, potom sa vráti skutočná */
+$('retut').onclick=()=>{$('set').close();if(SB)return;save();const o=JSON.stringify(S),{vm,vs,mon,son,notes}=S;SB=o;mount({...fresh(),vm,vs,mon,son,notes,started:1});welcome()};
+const leave=()=>{const o=JSON.parse(SB),{vm,vs,mon,son}=S;SB=0;mount({...o,vm,vs,mon,son});save();toast('Si späť na svojej farme')};
 /* ---- okná ---- */
 $('kiss').onclick=()=>{wake();kissT=KT;SAY=null;TQ=[];pal.job=null;pal.call=pal.nap=0;pal.an=me.an=null;pal.x=me.x+46;pal.y=me.y;solid(pal);me.d=1;pal.d=-1;pal.to=null;S.kisses++;sfx('drop')};
 const bRow=k=>{const u=BL[k],l=bl(k),p=u.p[l];return`<div class="it"><canvas data-i="${u.i}"></canvas><span><strong>${u.n}, úroveň ${l+1}</strong><br>${p?`${u.u[l]} → ${u.u[l+1]}`:u.u[l]}<br><i class="dots">${u.p.map((_,i)=>`<s class="${i<l?'on':''}"></s>`).join('')}</i></span>${p&&u.need>level()?`<b>úroveň ${u.need}</b>`:p?`<button data-b="${k}" ${S.coins<p?'disabled':''} aria-label="Vylepšiť ${u.n} za ${p}">${nf(p)}</button>`:'<b>Hotovo</b>'}</div>`};
@@ -718,9 +770,9 @@ $('cheat').onclick=()=>{S.coins+=500;save();menu();toast('+500 mincí')};
 /* príbehové scény */
 let SC=null;
 const AV={Bubu:pic('a_bubu'),Dudu:pic('a_dudu'),Lili:SELLER,'Malá Bubu':KIDI[0],'Malý Dudu':KIDI[1]};
-const face=who=>{const c=$('sp'),x=c.getContext('2d'),im=AV[who];x.clearRect(0,0,276,252);if(!ready(im))return;if(who.startsWith('Mal')){x.drawImage(im,336+6,4,156,142,0,0,276,252);return}if(who==='Lili'){x.drawImage(im,36,8,140,128,0,0,276,252);return}const k=Math.min(276/im.width,252/im.height);x.drawImage(im,(276-im.width*k)/2,252-im.height*k,im.width*k,im.height*k)};
+const face=(who,c=$('sp'))=>{const x=c.getContext('2d'),im=AV[who];x.clearRect(0,0,276,252);if(!ready(im))return;if(who.startsWith('Mal')){x.drawImage(im,336+6,4,156,142,0,0,276,252);return}if(who==='Lili'){x.drawImage(im,36,8,140,128,0,0,276,252);return}const k=Math.min(276/im.width,252/im.height);x.drawImage(im,(276-im.width*k)/2,252-im.height*k,im.width*k,im.height*k)};
 const line=()=>{const[w,s]=SC.l[SC.i],end=SC.i===SC.l.length-1;$('sn').textContent=w;$('sx').textContent=s;$('sp').style.display=w?'':'none';$('sx').parentNode.style.gridColumn=w?'':'1/3';if(w)face(w);$('nxt').textContent=end?SC.btn||'Pokračovať':'Ďalej';$('skip').hidden=end};
-const story=(l,o={})=>{stopStick();SC={l,i:0,...o};$('story').classList.toggle('bg',!!o.bg);$('story').classList.toggle('fam',!!o.bgi);$('story').style.backgroundImage=o.bgi?`url(sprites/${o.bgi}.webp)`:'';$('spic').hidden=!o.pic&&!o.img;$('spic').src=`sprites/${o.img||'hug'}.webp`;$('spic').alt=o.img?'Auto s otvorenými dverami':'Bubu a Dudu sa objímajú';$('spic').style.width=o.img?'290px':'';$('shd').hidden=!o.head;$('shd').textContent=o.head||'';$('story').hidden=false;line();$('nxt').focus({preventScroll:true})};
+const story=(l,o={})=>{stopStick();SC={l,i:0,...o};$('story').classList.toggle('bg',!!o.bg);$('story').classList.toggle('fam',!!o.bgi);$('story').classList.toggle('ded',!!o.ded);$('story').style.backgroundImage=o.bgi?(o.ded?'linear-gradient(#0000 58%,#40604D 80%),':'')+`url(sprites/${o.bgi}.webp)`:'';$('spic').hidden=!o.pic&&!o.img;$('spic').src=`sprites/${o.img||'hug'}.webp`;$('spic').alt=o.img?'Auto s otvorenými dverami':'Bubu a Dudu sa objímajú';$('spic').style.width=o.img?'290px':'';$('shd').hidden=!o.head;$('shd').textContent=o.head||'';$('story').hidden=false;line();$('nxt').focus({preventScroll:true})};
 const endStory=()=>{const d=SC?.done;SC=null;$('story').hidden=true;$('story').classList.remove('bg');save();d?.()};
 $('nxt').onclick=()=>{wake();if(SC.i<SC.l.length-1){SC.i++;sfx('drop');line()}else endStory()};$('skip').onclick=endStory;
 /* denník */
@@ -798,7 +850,8 @@ const tdraw=t=>{const o=trip;g.setTransform(dpr*z,0,0,dpr*z,0,0);const w=vw/z,h=
  for(const k in PL)if(hyp(o.x-PL[k].x,o.y-PL[k].y)>85)bubble(PL[k].n,PL[k].x,PL[k].y-(k==='village'?52:46));
  for(const f of fx){const p=f.t/f.d,A=f.x+(f.u-f.x)*p,B=f.y+(f.v-f.y)*p;g.globalAlpha=1-p;if(f.cfx!==undefined){if(ready(CFX)){const k=f.cfx||Math.min(2,Math.floor(p*3)),S2=62*f.sc*(.7+p*.5);g.globalAlpha=f.cfx?1-p:1-p*p;g.save();g.translate(A,B);if(f.fl)g.scale(-1,1);g.drawImage(CFX,k*200,0,200,130,-S2/2,-S2*.6,S2,S2*.65);g.restore()}}else if(f.s)txt(f.s,A,B,24);g.globalAlpha=1}
  drawSay();if(o.cargo){const p=PL[CARS[o.k].to];if(hyp(o.x-p.x,o.y-p.y)>120)arrow(p.x,p.y-80,t)}};
-const thud=()=>{const s=(i,v)=>{if($(i).textContent!==v)$(i).textContent=v};s('coins',nf(S.coins));s('stars',`${level()}`);const n=HID.filter((_,i)=>S.trips['h'+i]).length;s('tt',trip.cargo?`Doruč zásielku: ${PL[CARS[trip.k].to].n}`:`Na výlete · tajné miesta ${n}/${HID.length}`);$('tb').style.width=(trip.cargo?0:n/HID.length*100)+'%';$('kiss').style.display=$('shop').style.display='none'};
+const heartsUI=()=>{const n=''+S.work;if($('hearts').textContent!==n||!$('hrt').title){$('hearts').textContent=n;$('hrt').title='Srdiečka Dudu';$('hrt').setAttribute('aria-label',`Dudu má ešte ${n} srdiečok`);$('hrt').classList.toggle('no',!S.work)}};
+const thud=()=>{const s=(i,v)=>{if($(i).textContent!==v)$(i).textContent=v};heartsUI();s('coins',nf(S.coins));s('stars',`${level()}`);const n=HID.filter((_,i)=>S.trips['h'+i]).length;s('tt',trip.cargo?`Doruč zásielku: ${PL[CARS[trip.k].to].n}`:`Na výlete · tajné miesta ${n}/${HID.length}`);$('tb').style.width=(trip.cargo?0:n/HID.length*100)+'%';$('kiss').style.display=$('shop').style.display='none'};
 const GUP=2500,GUL=12;
 const garage=()=>{$('gc').textContent=nf(S.coins);const n=Object.keys(S.cars).length;$('gup').innerHTML=S.garage>1?'<p><strong>Dvojgaráž</strong><br>Miesto pre obe autá, zásielky platia o 20 % viac.</p>':`<p><strong>Jednoduchá garáž</strong><br>Zmestí sa do nej jedno auto. Dvojgaráž má miesto pre obe a zásielky platia o 20 % viac.</p><button id="gub" style="width:100%;margin-bottom:12px;background:#E9C568" ${S.coins<GUP||level()<GUL?'disabled':''}>${level()<GUL?'Dvojgaráž od úrovne '+GUL:`Postaviť dvojgaráž za ${nf(GUP)}`}</button>`;
  if(S.garage<2)$('gub').onclick=()=>{if(S.coins<GUP||level()<GUL)return;S.coins-=GUP;S.garage=2;solid(me);sfx('win');save();toast('Dvojgaráž je hotová!');garage()};$('gl').innerHTML=Object.entries(CARS).map(([k,c])=>{const own=S.cars[k],l=c.load;return`<div class="car"><canvas id="c_${k}" width="256" height="192"></canvas><span><strong>${c.n}</strong><br>${c.d}</span><div>${own?`<button data-go="${k}">Vyraziť na výlet</button><button data-cg="${k}" ${cargoOK(k)?'':'disabled'}>Zásielka za ${cargoPay(k)}: ${Object.entries(l).map(([g,n])=>n+'× '+CROP[g].n.toLowerCase()).join(', ')}</button>`:`<button class="b" data-buy="${k}" ${S.coins<c.p||n&&S.garage<2||level()<c.L?'disabled':''}>${level()<c.L?'Od úrovne '+c.L:n&&S.garage<2?'Najprv postav dvojgaráž':`Kúpiť za ${nf(c.p)}`}</button>`}</div></div>`}).join('');
@@ -807,23 +860,26 @@ const garage=()=>{$('gc').textContent=nf(S.coins);const n=Object.keys(S.cars).le
  for(const k in CARS)if(!ready(CARS[k].im))CARS[k].im.addEventListener('load',()=>$('garage').open&&garage(),{once:true});
  on('buy',k=>{if(S.coins<CARS[k].p||level()<CARS[k].L||S.garage<2&&Object.keys(S.cars).length)return;const first=!Object.keys(S.cars).length;S.coins-=CARS[k].p;S.cars[k]=1;sfx('win');save();if(!first)return garage();$('garage').close();
   story([['Dudu','Bubu, zatvor oči. Mám pre teba prekvapenie!'],['Bubu','Dudu, čo si zase vymyslel?'],['','Dudu otvorí garáž.'],['Bubu','MERCEDEEEES!'],['Dudu','Tak čo, vezmeš ma na výlet?']],{head:'Prekvapenie v garáži',img:'door_'+k,btn:'Ideme!',done:()=>{garage();$('garage').showModal()}})})};
-const duduBox=()=>{$('dst').textContent=S.work?`Naplno spraví ešte ${S.work} ${S.work===1?'prácu':S.work<5?'práce':'prác'}.`:`Teraz robí po svojom: pomaly a s prestávkami. Pusa ho naštartuje na ${val('kiss')} rýchlych prác.`;$('dn').textContent=`Vybrané úlohy: ${S.roles.length} z ${val('autod')}. Viac naraz odomkneš v markete.`;$('dr').innerHTML=Object.entries(ROLE).map(([k,o])=>`<button class="role" data-r="${k}" aria-pressed="${S.roles.includes(k)}">${o.n}<small>${o.d}</small></button>`).join('');$('dr').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const k=b.dataset.r;if(S.roles.includes(k)){if(S.roles.length>1)S.roles=S.roles.filter(q=>q!==k)}else{S.roles.push(k);while(S.roles.length>val('autod'))S.roles.shift()}if(pal.job&&pal.job.ty!=='trek'){pal.job=null;pal.an=null}sfx('drop');save();duduBox()})};
+const duduBox=()=>{$('dst').textContent=S.work?`Naplno spraví ešte ${S.work} ${S.work===1?'prácu':S.work<5?'práce':'prác'}.`:`Teraz robí po svojom: pomaly a s prestávkami. Pusa ho naštartuje na ${val('kiss')} rýchlych prác.`;$('dn').textContent=`Vybrané úlohy: ${S.roles.length} z ${val('autod')}. Viac naraz odomkneš v markete.`;$('dr').innerHTML=Object.entries(ROLE).map(([k,o])=>`<button class="role" data-r="${k}" aria-pressed="${S.roles.includes(k)}">${o.n}<small>${o.d}</small></button>`).join('');$('dr').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const k=b.dataset.r;S.asgn=1;if(S.roles.includes(k)){if(S.roles.length>1)S.roles=S.roles.filter(q=>q!==k)}else{S.roles.push(k);while(S.roles.length>val('autod'))S.roles.shift()}if(pal.job&&pal.job.ty!=='trek'){pal.job=null;pal.an=null}sfx('drop');save();duduBox()})};
 $('callb').onclick=()=>{wake();stopStick();duduBox();$('dudu').showModal()};
 $('dcall').onclick=()=>{$('dudu').close();if(kissT>0)return;if(pal.job?.ty!=='trek')pal.job=null;pal.an=null;pal.call=1;pal.ct=9;pal.nap=0;sfx('coin')};
 $('garb').onclick=()=>{wake();stopStick();garage();$('garage').showModal()};$('homeb').onclick=toFarm;
 /* úvodná obrazovka */
-const menu=()=>{$('alb').hidden=!S.family;$('cont').hidden=!S.started;const q=cur();$('ci').textContent=`Kapitola ${q?q.ch+1:CHAP.length} · ${nf(S.coins)} mincí`;$('newg').classList.toggle('main',!S.started);
+const menu=()=>{$('alb').hidden=!S.family;$('cont').hidden=!S.started;const q=cur();$('ci').textContent=`Kapitola ${q?q.ch+1:CHAP.length} · ${nf(S.coins)} mincí`;$('newg').classList.toggle('main',!S.started);$('newg').textContent=S.started?'Nová hra':'Začať hrať';
  for(const[i,k,a,b]of[['tm','mon','Hudba<br>zapnutá','Hudba<br>vypnutá'],['ts','son','Zvuky<br>zapnuté','Zvuky<br>vypnuté']]){$(i).innerHTML=S[k]?a:b;$(i).classList.toggle('off',!S[k]);$(i).setAttribute('aria-pressed',!!S[k])}};
 const flip=k=>()=>{S[k]=S[k]?0:1;wake();vol();sfx('coin');save();menu()};$('tm').onclick=flip('mon');$('ts').onclick=flip('son');
 const enter=()=>{$('title').hidden=true;cx=cy=0;if(!S.seen[cur()?.ch??0]&&cur())later(()=>intro(cur().ch),.5)};
-const begin=()=>{const{notes,vm,vs,mon,son}=S;S={...fresh(),notes,vm,vs,mon,son,started:1};me.inv=S.inv;pal.inv=S.pinv;pal.job=pal.an=me.an=pal.to=null;pal.out=pal.call=pal.wait=pal.nap=0;me.x=500;me.y=470;pal.x=430;pal.y=400;kissT=0;cust=[];fx=[];QUE.length=0;SAY=null;TQ=[];trip=cine=null;tint=0;Object.assign(seller,{st:'idle',c:null,mt:0,x:254,y:951});save();
- $('title').hidden=true;story(PROLOG,{bg:1,btn:'Poďme na farmu!',done:enter})};
+const mount=o=>{S=o;me.inv=S.inv;pal.inv=S.pinv;pal.job=pal.an=me.an=pal.to=null;pal.out=pal.call=pal.wait=pal.nap=0;me.x=500;me.y=470;pal.x=430;pal.y=400;me.milk=0;kissT=0;cust=[];fx=[];QUE.length=0;SAY=null;TQ=[];trip=cine=null;tint=0;tip=0;tutK='';qWait=T+1;cx=cy=0;Object.assign(seller,{st:'idle',c:null,mt:0,x:254,y:951});solid(me)};
+/* kamera preletí nad farmou k domčeku, kde stoja Bubu a Dudu */
+const welcome=()=>{$('title').hidden=true;me.x=392;me.y=408;me.d=1;pal.x=446;pal.y=408;pal.d=-1;cx=cy=0;cine={m:'pan',t:0}};
+const opening=(btn,done)=>story([['',DEDIC]],{bg:1,bgi:'venovanie',ded:1,head:'Pre moju lásku',btn:'Otvoriť náš svet',done:()=>story(PROLOG,{bg:1,btn,done})});
+const begin=()=>{const{notes,vm,vs,mon,son}=S;mount({...fresh(),notes,vm,vs,mon,son,started:1});save();$('title').hidden=true;opening('Poďme na farmu!',welcome)};
 $('cont').onclick=()=>{wake();enter();sayAt=0;if(S.seen[cur()?.ch??0]||!cur())say(pal,'Vitaj späť, Bubu! Pozri, čo sme zatiaľ stihli.','back',1);T||(T=.01)};
 $('newg').onclick=()=>{wake();if(S.started)$('sure').showModal();else begin()};$('yes').onclick=()=>{$('sure').close();begin()};
 $('tset').onclick=()=>$('gear').onclick();
-$('tomenu').onclick=()=>{$('set').close();save();menu();$('title').hidden=false;if(trip){fx=[];SAY=null;TQ=[];me.x=GARAGE[0]-10;me.y=GARAGE[1]+76}trip=null;cx=cy=0};
+$('tomenu').onclick=()=>{$('set').close();if(SB)leave();save();menu();$('title').hidden=false;if(trip){fx=[];SAY=null;TQ=[];me.x=GARAGE[0]-10;me.y=GARAGE[1]+76}trip=null;cx=cy=0};
 $('alb').onclick=()=>{$('set').close();const t=!$('title').hidden;$('title').hidden=true;story(FIN2,{done:()=>album(()=>{if(t){menu();$('title').hidden=false}})})};
-$('replay').onclick=()=>{$('set').close();const t=!$('title').hidden;$('title').hidden=true;story(PROLOG,{bg:1,btn:'Späť',done:()=>{if(t){menu();$('title').hidden=false}}})};
+$('replay').onclick=()=>{$('set').close();const t=!$('title').hidden;$('title').hidden=true;opening('Späť',()=>{if(t){menu();$('title').hidden=false}})};
 /* prevod staršieho postupu a vajíčka znesené počas neprítomnosti */
 if(S.mig){delete S.mig;S.seen={};while(cur()&&cur().f()>=cur().c)S.q++;for(let i=0;i<=(cur()?.ch??CHAP.length-1);i++)S.seen[i]=1}
 if(S.last)for(const b in ANI)if(has(b)){const a=AN(b),A=ANI[b],n=Math.max(0,Math.min(a.feed,Math.floor((A.max[bl(b)]-a.ready)/A.out),Math.floor(Math.min(7200,(Date.now()-S.last)/1000)/A.t[bl(b)])));a.feed-=n;a.ready+=n*A.out;S.made[A.g]+=n*A.out;S.xp+=2*n}
